@@ -135,10 +135,11 @@ PjesDsAudioProcessorEditor::PjesDsAudioProcessorEditor(PjesDsAudioProcessor& p)
 
     for (auto* id : { "threshold", "ratio", "sharpness", "makeup", "mix" })
     {
-        juce::Slider* slider = id == juce::String("threshold") ? &processing
-            : id == juce::String("ratio") ? &ratio
-            : id == juce::String("sharpness") ? &sharpness
-            : id == juce::String("makeup") ? &makeup : &mix;
+        const juce::String idString(id);
+        juce::Slider* slider = idString == juce::String("threshold") ? &processing
+            : idString == juce::String("ratio") ? &ratio
+            : idString == juce::String("sharpness") ? &sharpness
+            : idString == juce::String("makeup") ? &makeup : &mix;
         sliderAttachments.add(new juce::AudioProcessorValueTreeState::SliderAttachment(
             processorRef.getAPVTS(), id, *slider));
     }
