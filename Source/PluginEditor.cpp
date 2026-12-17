@@ -7,11 +7,13 @@ PjesDsLookAndFeel::PjesDsLookAndFeel()
     setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff242a2c));
 }
 
-void PjesDsLookAndFeel::drawRotarySlider(juce::Graphics& g, int width, int height,
-                                         float sliderPos, float rotaryStartAngle,
+void PjesDsLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y,
+                                         int width, int height,
+                                         float sliderPosProportional,
+                                         float rotaryStartAngle,
                                          float rotaryEndAngle, juce::Slider& slider)
 {
-    auto bounds = juce::Rectangle<int>(width, height).toFloat().reduced(8.0f);
+    auto bounds = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(8.0f);
     auto centre = bounds.getCentre();
     auto radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
 
@@ -26,7 +28,8 @@ void PjesDsLookAndFeel::drawRotarySlider(juce::Graphics& g, int width, int heigh
     g.setColour(juce::Colour(0xff555d5f));
     g.strokePath(arc, juce::PathStrokeType(3.0f));
 
-    const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+    const float angle = rotaryStartAngle
+        + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
     juce::Path amber;
     amber.addCentredArc(centre.x, centre.y, radius - 5.0f, radius - 5.0f,
                         0.0f, rotaryStartAngle, angle, true);
