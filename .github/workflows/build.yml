@@ -28,7 +28,7 @@ jobs:
         run: >
           cmake --build build
           --config Release
-          --target PJES_DS pjes_ds_tests
+          --target PJES_DS_VST3 pjes_ds_tests
           --parallel
 
       - name: Test DSP
@@ -68,7 +68,7 @@ jobs:
         run: >
           cmake --build build
           --config Release
-          --target PJES_DS pjes_ds_tests
+          --target PJES_DS_AU pjes_ds_tests
           --parallel
 
       - name: Test DSP
