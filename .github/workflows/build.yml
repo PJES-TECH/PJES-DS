@@ -6,47 +6,89 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   windows-vst3:
+    name: Windows x64 VST3
     runs-on: windows-2022
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Configure
-        shell: pwsh
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+        run: >
+          cmake -S . -B build
+          -G "Visual Studio 17 2022"
+          -A x64
+          -DBUILD_TESTING=ON
+
       - name: Build VST3 and tests
-        run: cmake --build build --config Release --parallel
+        run: >
+          cmake --build build
+          --config Release
+          --target PJES_DS pjes_ds_tests
+          --parallel
+
       - name: Test DSP
         run: ctest --test-dir build -C Release --output-on-failure
+
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
           Copy-Item "build/PJES_DS_artefacts/Release/VST3/PJES DE-ESSER.vst3" "artifacts/" -Recurse
           Compress-Archive -Path "artifacts/PJES DE-ESSER.vst3" -DestinationPath "PJES-DS-Windows-x64.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: PJES-DS-Windows-x64
           path: PJES-DS-Windows-x64.zip
 
   macos-au:
-    runs-on: macos-13
+    name: macOS Intel AU
+    runs-on: macos-15-intel
+
     env:
       CMAKE_OSX_ARCHITECTURES: x86_64
       CMAKE_OSX_DEPLOYMENT_TARGET: "10.13"
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Configure
-        run: cmake -S . -B build -G Xcode -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+        run: >
+          cmake -S . -B build -G Xcode
+          -DBUILD_TESTING=ON
+          -DCMAKE_OSX_ARCHITECTURES=x86_64
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
       - name: Build AU and tests
-        run: cmake --build build --config Release --parallel
+        run: >
+          cmake --build build
+          --config Release
+          --target PJES_DS pjes_ds_tests
+          --parallel
+
       - name: Test DSP
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Verify Intel architecture
+        run: |
+          AU="build/PJES_DS_artefacts/Release/AU/PJES DE-ESSER.component"
+          BIN="$AU/Contents/MacOS/PJES DE-ESSER"
+          test -d "$AU"
+          test -f "$BIN"
+          lipo -verify_arch x86_64 "$BIN"
+
       - name: Package
         run: |
           mkdir -p artifacts
           cp -R "build/PJES_DS_artefacts/Release/AU/PJES DE-ESSER.component" artifacts/
-          cd artifacts && zip -r ../PJES-DS-macOS-Intel-AU.zip "PJES DE-ESSER.component"
+          cd artifacts
+          zip -r ../PJES-DS-macOS-Intel-AU.zip "PJES DE-ESSER.component"
+
       - uses: actions/upload-artifact@v4
         with:
           name: PJES-DS-macOS-Intel-AU
